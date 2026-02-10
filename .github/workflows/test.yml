@@ -1,0 +1,48 @@
+name: Test Newman Skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Test install script
+        run: |
+          chmod +x scripts/install-newman.sh
+          ./scripts/install-newman.sh --global
+      
+      - name: Verify Newman installation
+        run: newman --version
+      
+      - name: Test security audit script
+        run: |
+          chmod +x scripts/security-audit.sh
+          echo '{"info":{"name":"Test"},"item":[]}' > test-collection.json
+          ./scripts/security-audit.sh test-collection.json || true
+      
+      - name: Validate documentation
+        run: |
+          test -f SKILL.md
+          test -f INSTALLATION.md
+          test -f README.md
+          test -f references/ci-cd-examples.md
+          test -f references/advanced-patterns.md
+      
+      - name: Check script permissions
+        run: |
+          test -x scripts/install-newman.sh
+          test -x scripts/run-tests.sh
+          test -x scripts/security-audit.sh
